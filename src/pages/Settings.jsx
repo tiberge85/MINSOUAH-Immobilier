@@ -23,7 +23,7 @@ const ALL_TABS = [
   { key: 'profile',       label: 'Mon Profil',      icon: 'account_circle',  roles: null },
   { key: 'org',           label: 'Organisation',    icon: 'business',        roles: STAFF_ROLES },
   { key: 'commissions',   label: 'Commissions',     icon: 'percent',         roles: STAFF_ROLES },
-  { key: 'payment',       label: 'Paiement',        icon: 'payments',        roles: STAFF_ROLES },
+  { key: 'payment',       label: 'Paiement',        icon: 'payments',        roles: [...STAFF_ROLES, 'SUPER_ADMIN'] },
   // 'organizations' retiré de Settings — géré exclusivement dans /superadmin
   { key: 'plan',          label: 'Plan & Licence',  icon: 'verified',        roles: ADMIN_ROLES },
   { key: 'users',         label: 'Utilisateurs',    icon: 'group',           roles: ADMIN_ROLES },
