@@ -102,13 +102,15 @@ export default function Settings() {
   });
 
   /* ── Config paiement (PI-SPI) ── */
-  const [payCfg, setPayCfg] = useState({ pispiAlias: '', pispiQr: '' });
+  const [payCfg, setPayCfg] = useState({ pispiAlias: '', pispiQr: '', penaltyDay: 10, penaltyRate: 10 });
   useEffect(() => {
     setPayCfg({
-      pispiAlias: state.paymentConfig?.pispiAlias || '',
-      pispiQr:    state.paymentConfig?.pispiQr || '',
+      pispiAlias:  state.paymentConfig?.pispiAlias || '',
+      pispiQr:     state.paymentConfig?.pispiQr || '',
+      penaltyDay:  state.paymentConfig?.penaltyDay  || 10,
+      penaltyRate: state.paymentConfig?.penaltyRate || 10,
     });
-  }, [state.paymentConfig?.pispiAlias, state.paymentConfig?.pispiQr]);
+  }, [state.paymentConfig?.pispiAlias, state.paymentConfig?.pispiQr, state.paymentConfig?.penaltyDay, state.paymentConfig?.penaltyRate]);
   const handleQrUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -131,7 +133,9 @@ export default function Settings() {
   };
   const savePayCfg = async () => {
     try {
-      await dispatch({ type: 'UPDATE_PAYMENT_CONFIG', payload: { pispiAlias: payCfg.pispiAlias.trim(), pispiQr: payCfg.pispiQr || '' } });
+      const day = Math.min(28, Math.max(1, Number(payCfg.penaltyDay) || 10));
+      const rate = Math.min(100, Math.max(0, Number(payCfg.penaltyRate) || 0));
+      await dispatch({ type: 'UPDATE_PAYMENT_CONFIG', payload: { pispiAlias: payCfg.pispiAlias.trim(), pispiQr: payCfg.pispiQr || '', penaltyDay: day, penaltyRate: rate } });
       showToast('Moyen de paiement enregistré');
     } catch (e) {
       showToast("Échec de l'enregistrement. Vérifiez votre connexion.");
@@ -764,7 +768,39 @@ export default function Settings() {
                 </div>
               </div>
 
-              <button onClick={savePayCfg} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold">
+              {/* Délai de paiement & pénalité */}
+              <div className="mt-6 pt-5 border-t border-outline-variant/20">
+                <h3 className="font-bold text-on-surface flex items-center gap-2 mb-1">
+                  <Icon name="event" filled /> Délai de paiement & pénalité
+                </h3>
+                <p className="text-sm text-on-surface-variant mb-4">
+                  Le loyer doit être réglé avant ce jour du mois. Passé cette date, la pénalité indiquée s'applique et se cumule chaque mois (visible dans l'onglet « Arriérés » du locataire).
+                </p>
+                <div className="grid grid-cols-2 gap-4 max-w-sm">
+                  <div>
+                    <label className="form-label">Jour limite de paiement</label>
+                    <input
+                      type="number" min="1" max="28"
+                      value={payCfg.penaltyDay}
+                      onChange={e => setPayCfg(p => ({ ...p, penaltyDay: e.target.value }))}
+                      className="form-input"
+                    />
+                    <p className="text-[11px] text-on-surface-variant mt-1">Ex : 10 = avant le 10 du mois</p>
+                  </div>
+                  <div>
+                    <label className="form-label">Pénalité (%)</label>
+                    <input
+                      type="number" min="0" max="100"
+                      value={payCfg.penaltyRate}
+                      onChange={e => setPayCfg(p => ({ ...p, penaltyRate: e.target.value }))}
+                      className="form-input"
+                    />
+                    <p className="text-[11px] text-on-surface-variant mt-1">% du loyer par mois de retard</p>
+                  </div>
+                </div>
+              </div>
+
+              <button onClick={savePayCfg} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-bold mt-5">
                 <Icon name="save" size={18} /> Enregistrer
               </button>
             </div>

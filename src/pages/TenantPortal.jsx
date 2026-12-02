@@ -541,8 +541,11 @@ export default function TenantPortal() {
   // Règle agence : le loyer doit être réglé avant le 10 du mois. Passé le 10 sans
   // paiement → pénalité de 10% du loyer pour ce mois. Les pénalités se CUMULENT
   // mois après mois tant que l'arriéré n'est pas réglé.
-  const PENALTY_RATE = 0.10;
-  const PENALTY_DAY = 10;
+  // Jour limite de paiement et taux de pénalité — configurables par l'agence
+  // (Réglages → Paiement), valeurs par défaut 10 et 10%.
+  const PENALTY_DAY = (Number(paymentConfig?.penaltyDay) >= 1 && Number(paymentConfig?.penaltyDay) <= 28) ? Number(paymentConfig.penaltyDay) : 10;
+  const PENALTY_RATE = Number(paymentConfig?.penaltyRate) > 0 ? Number(paymentConfig.penaltyRate) / 100 : 0.10;
+  const PENALTY_PCT = Math.round(PENALTY_RATE * 100);
   const MONTHS_FR_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const parseMonthLabel = (label) => {
     const parts = String(label || '').trim().toLowerCase().split(/\s+/);
@@ -1124,7 +1127,7 @@ export default function TenantPortal() {
           <>
             <h3 className="font-bold text-on-surface">Arriérés & pénalités</h3>
             <p className="text-body-sm text-on-surface-variant -mt-2">
-              Le loyer doit être réglé avant le 10 du mois. Passé cette date, une pénalité de 10% s'applique et se cumule chaque mois.
+              Le loyer doit être réglé avant le {PENALTY_DAY} du mois. Passé cette date, une pénalité de {PENALTY_PCT}% s'applique et se cumule chaque mois.
             </p>
 
             {/* Tableau de bord : total dû */}
