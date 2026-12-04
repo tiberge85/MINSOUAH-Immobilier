@@ -21,8 +21,7 @@ export default function ChristmasDecor() {
   const user = state?.currentUser;
 
   const [active, setActive] = useState(isXmasSeason());
-  const [greet, setGreet] = useState(false);
-  const greetedRef = useRef(false);
+  const [greet, setGreet] = useState(isXmasSeason());
 
   // Revérifie la date (si l'onglet reste ouvert jusqu'au 26 décembre, ça s'éteint).
   useEffect(() => {
@@ -30,22 +29,14 @@ export default function ChristmasDecor() {
     return () => clearInterval(id);
   }, []);
 
-  // Message de bienvenue à la connexion — une fois par session de navigateur.
+  // Message de Noël : affiché à chaque chargement/connexion pendant la période,
+  // puis se referme tout seul au bout de 10 s (ou via la croix).
   useEffect(() => {
-    if (!active || !user || greetedRef.current) return;
-    let seen = false;
-    try {
-      const key = 'ms_xmas_greet_' + new Date().getFullYear();
-      seen = sessionStorage.getItem(key) === '1';
-      if (!seen) sessionStorage.setItem(key, '1');
-    } catch { /* sessionStorage indisponible : on affiche quand même */ }
-    if (!seen) {
-      greetedRef.current = true;
-      setGreet(true);
-      const t = setTimeout(() => setGreet(false), 8000);
-      return () => clearTimeout(t);
-    }
-  }, [active, user]);
+    if (!active) return;
+    setGreet(true);
+    const t = setTimeout(() => setGreet(false), 10000);
+    return () => clearTimeout(t);
+  }, [active]);
 
   if (!active) return null;
 
