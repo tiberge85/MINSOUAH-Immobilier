@@ -10,6 +10,7 @@ import { sendEmailVerification } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import Layout from './components/Layout';
 import Icon from './components/Icon';
+import ChristmasDecor from './components/ChristmasDecor';
 
 // Imports directs (un seul fichier). Volontairement SANS code-splitting : sur un
 // réseau instable, des pages chargées « à la demande » peuvent échouer et bloquer
@@ -380,6 +381,7 @@ export default function App() {
         <QueryClientProvider client={queryClient}>
           <AppProvider>
             <ToastProvider>
+              <ChristmasDecor />
               <HashRouter>
                 <AppRoutes />
               </HashRouter>
