@@ -50,13 +50,13 @@ export default function ChristmasDecor() {
   if (!active) return null;
 
   // 45 flocons, propriétés aléatoires mais stables sur la durée de vie du composant.
-  const flakes = Array.from({ length: 45 }, (_, i) => {
-    const size = 8 + Math.random() * 16;            // 8–24 px
+  const flakes = Array.from({ length: 55 }, (_, i) => {
+    const size = 11 + Math.random() * 18;           // 11–29 px
     const left = Math.random() * 100;               // position horizontale %
     const dur = 7 + Math.random() * 11;             // 7–18 s de chute
     const delay = -Math.random() * 18;              // démarrage décalé
     const drift = (Math.random() * 2 - 1) * 40;     // dérive latérale px
-    const opacity = 0.45 + Math.random() * 0.5;
+    const opacity = 0.7 + Math.random() * 0.3;
     const char = FLAKE_CHARS[i % FLAKE_CHARS.length];
     return (
       <span
@@ -91,16 +91,23 @@ export default function ChristmasDecor() {
           position: fixed; inset: 0; overflow: hidden;
           pointer-events: none; z-index: 2147483000;
         }
+        /* Bleu franc + contour clair : lisible sur fond clair (crème) ET sur fond sombre. */
         .ms-flake {
           position: absolute; top: 0;
-          color: #fff; will-change: transform;
-          text-shadow: 0 0 4px rgba(120,170,255,.6);
+          color: #4f86f0; will-change: transform;
+          text-shadow:
+            0 1px 3px rgba(20,60,150,.45),
+            0 0 2px rgba(255,255,255,.9);
           animation-name: ms-snowfall;
           animation-timing-function: linear;
           animation-iteration-count: infinite;
         }
-        @media (prefers-color-scheme: light) {
-          .ms-flake { color: #bcd4ff; text-shadow: 0 0 3px rgba(80,130,220,.45); }
+        /* En thème sombre déclaré par l'appli, on éclaircit légèrement. */
+        :root[data-theme="dark"] .ms-flake,
+        .dark .ms-flake,
+        html.dark .ms-flake {
+          color: #cfe0ff;
+          text-shadow: 0 0 5px rgba(120,170,255,.7);
         }
         .ms-greet {
           position: fixed; top: 18px; left: 50%;
